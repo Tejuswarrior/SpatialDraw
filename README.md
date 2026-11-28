@@ -1,49 +1,113 @@
-# J.A.R.V.I.S. (Just A Rather Very Intelligent System)
+# SpatialDraw 3D — AR Air-Gesture 3D Sculptor & Spatial Studio
 
-A web application bringing Tony Stark's iconic artificial intelligence to life with an *Avengers: Age of Ultron* golden neural source-code matrix, real-time audio clap wake-up, voice AI assistant, and AR hand-tracking 3D sculpting.
-
----
-
-## 🌟 Key Features
-
-### 1. 🟡 Age of Ultron Golden Neural Source Code Matrix
-- **Procedural 3D WebGL Matrix**: Built with Three.js, accurately reproducing the golden amber neural nexus seen when Tony Stark inspects JARVIS's source code.
-- **Concentric Data Rings & Code Glyphs**: Rotating orbital calipers, telemetry marks, and floating golden ember particles.
-- **Dynamic Reactivity**: Reacts to voice frequency, microphone levels, and user mouse/touch interaction.
-
-### 2. 👏 Acoustic Clap Detection & Standby Mode
-- **Web Audio API Transient Analyzer**: Detects sharp, impulsive acoustic spikes (hand claps) using real-time crest factor and time-domain peak analysis.
-- **Standby Mode**: When idle or instructed, JARVIS dims into a calm, breathing amber ember awaiting a clap.
-- **Instant Wake-Up**: Clapping your hands (or clicking *Simulate Clap*) triggers a sonic boot flare, waking JARVIS: *"At your service, sir."*
-- **Adjustable Sensitivity**: Live decibel meter and calibration slider in the configuration panel.
-
-### 3. 🖐️ AR Hand-Tracking 3D Sculptor ("Let's build a 3D model")
-- **Voice Activated**: Say *"Let's build a 3D model"* (or click *3D Builder* in the HUD) to initialize the AR holographic workspace.
-- **Camera & Hand Tracking**: Uses MediaPipe Hands to track 21 3D finger joints in real-time.
-- **Pinch to Draw / Sculpt**: Pinch your thumb and index finger together to extrude glowing 3D ribbons/tubes in physical air space!
-- **Primitive Spawner**: Materialize Stark Arc Reactor cores, wireframe cubes, spheres, and toruses at your fingertips.
-- **Wrist Manipulation**: Translate and rotate your holographic creations with hand gestures.
-- **Export to .OBJ**: Download your 3D creations directly as standard `.obj` files for Blender or 3D printing.
-
-### 4. 🤖 AI Knowledge Assistant & Voice Synthesis
-- **Google-like AI Search & Problem Solving**: Ask any question about science, physics, calculations, code, or diagnostics.
-- **Web Speech Recognition & Synthesis**: British-accented AI voice reads out responses with real-time audio visualizer waves.
-- **Google Gemini API Support**: Optional Gemini API key input in the HUD for unlimited live frontier AI intelligence, with comprehensive built-in offline intelligence as a zero-setup fallback.
+**SpatialDraw 3D** is a web-based Augmented Reality (AR) spatial creation suite that turns your webcam into a gesture-controlled 3D sculpting canvas. Powered by **MediaPipe Hands** and **Three.js**, it allows users to draw, extrude, size, and manipulate glowing 3D wireframe models in physical air space using natural hand gestures.
 
 ---
 
-## 🚀 Quick Start
+## 🌟 Features
 
-To launch the J.A.R.V.I.S. application locally:
+- **👌 True Physical Pinch Air-Drawing**: Pinch your index finger and thumb together in front of your camera to extrude glowing 3D wireframe tubes directly into 3D space.
+- **📐 Interactive 3D Primitive Spawner**: Pinch and stretch in the air to define custom dimensions for **Cubes**, **Spheres**, **Cylinders**, and multi-ring **Arc Reactor cores**.
+- **🖐️ Open-Hand Wave Orbit**: Wave your open hand left/right or up/down to rotate and inspect your 3D creations from any angle.
+- **👐 Two-Hand Global Zoom**: Gather fingertips on both hands and expand or contract the distance between your hands to scale the entire 3D scene smoothly.
+- **✨ 3D Object Grab & Wrist Roll**: Pinch directly on any object to pick it up, translate it in 3D space, and rotate it using your wrist's roll angle.
+- **💾 Wavefront .OBJ Export**: Download your spatial creations as standard `.obj` files ready for Blender, Maya, Unreal Engine, or 3D printing.
+- **🎨 Sci-Fi HUD & Holographic Palettes**: Real-time synthesized Web Audio sound effects, customizable wireframe materials, and camera backdrop toggles.
 
+---
+
+## 🔬 How It Works (Under the Hood)
+
+```
+       [ Webcam Video Stream ]
+                  │
+                  ▼
+   [ MediaPipe Hands ML Model ]
+   (Tracks 21 3D finger landmarks)
+                  │
+                  ▼
+    [ Gesture & Spatial Pipeline ]
+    ├── Hand-scale normalized pinch detection (with hysteresis)
+    ├── Exponential Moving Average (EMA) coordinate smoothing
+    ├── Screen NDC to 3D World Space raycasting (Z = 0 focal plane)
+    └── Two-hand distance tracking for global scale
+                  │
+                  ▼
+      [ Three.js WebGL Engine ]
+    ├── TubeGeometry & Catmull-Rom splines for strokes
+    ├── Procedural parametric wireframe meshes
+    ├── Raycaster & Screen-space threshold object selection
+    └── Stationary world group with 60 FPS animation loop
+```
+
+### 1. Computer Vision & Landmark Tracking
+- The browser accesses the user's webcam and feeds frames into **MediaPipe Hands** running via WebAssembly in real-time.
+- For each hand, MediaPipe extracts 21 3D skeletal landmarks (XYZ normalized coordinates).
+
+### 2. Physical Pinch & Hysteresis Filtering
+- To prevent accidental triggers or trembling, the distance between **Landmark 4** (Thumb Tip) and **Landmark 8** (Index Tip) is calculated and normalized against the user's hand size (distance between wrist and middle finger base).
+- A stateful **hysteresis loop** requires the fingers to make physical contact ($d < \text{threshold}$) to start an action, and requires separation across multiple consecutive frames to trigger release.
+- Raw hand positions are smoothed using an **Exponential Moving Average (EMA)** filter to produce stable strokes.
+
+### 3. Screen-to-World Coordinate Transformation
+- 2D camera coordinates are mapped into Normalized Device Coordinates (NDC) ranging from `[-1, 1]`.
+- A Three.js `Raycaster` intersects the primary focal plane ($Z = 0$).
+- Points are translated into the local coordinate matrix of the master scene group (`sculptGroup`), allowing users to rotate or zoom the scene without distorting coordinates.
+
+### 4. Real-time 3D Tube Extrusion
+- Freehand lines sample smoothed 3D points above a minimum distance threshold.
+- The sampled points form a `THREE.CatmullRomCurve3` centripetal spline.
+- A `THREE.TubeGeometry` is generated dynamically and mapped with a translucent wireframe `MeshBasicMaterial`.
+
+---
+
+## 🎮 Hand Gestures & Controls
+
+| Gesture | Action |
+| :--- | :--- |
+| **Pinch (Thumb + Index)** | Draw in **DRAW** mode, scale shape in **SHAPE** mode, or grab object in **MOVE** mode. |
+| **Wave Open Hand** | Rotate / orbit the 3D model view in air (in **MOVE** mode). |
+| **Pinch on Object + Rotate Wrist** | Translates the targeted object and rolls it matching your hand's angle. |
+| **Two Hands Gathered (Apart / Together)** | Scales the global scene (**Global Zoom**). Open fingers to lock scale. |
+| **Mouse / Touch Drag** | Desktop/mobile fallback if webcam is unavailable. |
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend**: [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
+- **3D Graphics**: [Three.js](https://threejs.org/)
+- **Vision AI**: [Google MediaPipe Hands](https://developers.google.com/mediapipe/solutions/vision/hand_landmarker)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Audio**: Web Audio API (procedural frequency synthesizers)
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js (v18 or higher recommended)
+- Modern web browser with WebGL and Webcam permissions (Chrome, Edge, Firefox, Brave)
+
+### Installation
 ```bash
-# Start development server
+# Clone the repository
+git clone https://github.com/Tejuswarrior/SpatialDraw.git
+
+# Enter project directory
+cd SpatialDraw
+
+# Install dependencies
+npm install
+
+# Start local development server
 npm run dev
 ```
 
-Then open your browser to `http://localhost:3000`.
+Visit `http://localhost:3000` (or the port indicated in your terminal) and allow camera access.
 
-### Building for Production
+### Production Build
 ```bash
 npm run build
 npm run preview
@@ -51,10 +115,5 @@ npm run preview
 
 ---
 
-## 🗣️ Voice Commands to Try
-- *"Let's build a 3D model"* &rarr; Launches the AR camera and 3D gesture sculptor
-- *"Go to standby"* &rarr; Enters sleeping mode
-- *"Wake up"* &rarr; Wakes JARVIS from standby
-- *"System diagnostics"* &rarr; Reports Arc Reactor and memory telemetry
-- *"Explain quantum computing"* &rarr; Explains scientific principles
-- *"What time is it?"* &rarr; Provides real-time clock telemetry
+## 📄 License
+MIT License. Feel free to use, modify, and build upon this project.
